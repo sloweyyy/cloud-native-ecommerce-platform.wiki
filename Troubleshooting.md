@@ -71,6 +71,28 @@ kubectl describe configmap <configmap-name> -n default
 kubectl describe secret <secret-name> -n default
 ```
 
+### Grafana/Prometheus Connectivity
+
+**Symptoms**:
+
+- Grafana cannot reach Prometheus
+- Dashboards empty or failing to load
+
+**Solutions**:
+
+```bash
+# Apply fixed Grafana configmap / service alias
+kubectl apply -f Deployments/monitoring/grafana/grafana-configmap-fixed.yaml
+kubectl apply -f Deployments/monitoring/grafana/prometheus-service-alias.yaml
+
+# Restart Grafana
+gkubectl rollout restart deployment/grafana -n istio-system
+
+# Validate
+./validate-grafana-fix.sh
+./monitor-grafana-health.sh
+```
+
 ### Image Pull Errors
 
 **Symptoms**:
@@ -94,11 +116,11 @@ docker images | grep <image-name>
 kubectl describe secret <registry-secret> -n default
 ```
 
-### Port Forward Issues
+### Port Forward Issues / Monitoring Access
 
 **Symptoms**:
 
-- Cannot access services at localhost ports
+- Cannot access Prometheus/Grafana/Jaeger/Kiali
 - Port forward commands fail or hang
 
 **Solutions**:
@@ -110,11 +132,15 @@ pkill -f "kubectl port-forward"
 # Check if port is already in use
 lsof -i :<port>
 
-# Restart specific port forward
-kubectl port-forward svc/<service-name> <local-port>:<service-port> -n <namespace>
+# Restart specific port forward with correct namespaces/ports
+kubectl port-forward svc/prometheus-server 9090:80 -n monitoring
+kubectl port-forward svc/grafana 3000:3000 -n istio-system
+kubectl port-forward svc/tracing 16686:80 -n istio-system
+kubectl port-forward svc/kiali 20001:20001 -n istio-system
+kubectl port-forward svc/kibana 5601:5601 -n default
 
-# Use different local port
-kubectl port-forward svc/<service-name> <different-port>:<service-port> -n <namespace>
+# Use helper script
+./access-services.sh
 ```
 
 ## Service-Specific Issues

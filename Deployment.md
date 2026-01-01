@@ -54,7 +54,7 @@ This script:
 - Installs all infrastructure services (databases, RabbitMQ)
 - Deploys all API microservices
 - Deploys monitoring stack
-- Configures Angular client
+- Configures Angular client and microfrontends
 - Starts all port-forwards
 
 ### Starting Services (If Already Deployed)
@@ -70,6 +70,12 @@ This script:
 # Remove all deployed resources
 ./cleanup.sh
 ```
+
+### Health & Access Helpers
+
+- Access portal & port-forwarding: `./access-services.sh` (auto-detects namespaces/services; updated Grafana/Jaeger/Kiali ports)
+- Grafana/Prometheus fixes: `Deployments/monitoring/grafana/` (configmap, alias svc, helm values)
+- Validation scripts: `./validate-grafana-fix.sh`, `./monitor-grafana-health.sh`
 
 ## Option 2: Helm-Based Deployment
 
@@ -132,6 +138,20 @@ docker-compose up -d
 
 # Start specific services
 docker-compose up -d mongodb redis postgres rabbitmq
+```
+
+## Option 5: React Microfrontends (Nx) + APIs locally
+
+```bash
+# Start APIs (compose)
+docker-compose up -d mongodb redis postgres rabbitmq
+
+docker-compose up -d catalog.api basket.api discount.api ordering.api ocelotapigateway
+
+# Start microfrontends workspace
+cd ecommerce-micro-frontend
+npm install
+npm start  # host (4200) + remotes (4201-4204)
 ```
 
 ## Access Information

@@ -109,7 +109,7 @@ POST /api/v1/catalog/products
 
 **Response**: Created product object
 
-#### Update Product
+#### Update Product (aligns with updated schema/logging)
 
 ```
 PUT /api/v1/catalog/products
@@ -125,11 +125,12 @@ PUT /api/v1/catalog/products
   "summary": "Updated summary",
   "description": "Updated description",
   "imageFile": "updated-image.png",
-  "price": 599.99
+  "price": 599.99,
+  "brand": "BrandX"
 }
 ```
 
-**Response**: Updated product object
+**Response**: Updated product object (with enhanced logging/error handling)
 
 #### Delete Product
 
@@ -141,7 +142,7 @@ DELETE /api/v1/catalog/products/{id}
 
 - `id` (string, required): Product ID
 
-**Response**: Boolean indicating success
+**Response**: Boolean indicating success (logging improved for traceability)
 
 ## Basket API
 
@@ -149,15 +150,17 @@ The Basket API manages shopping carts.
 
 ### Endpoints
 
-#### Get Basket
+#### Get Basket (resolves username internally when absent)
 
 ```
 GET /api/v1/basket/{username}
 ```
 
+- If `{username}` is omitted or empty, the service resolves the username from context/auth when available.
+
 **Parameters**:
 
-- `username` (string, required): User identifier
+- `username` (string, optional): User identifier
 
 **Response**:
 
@@ -214,7 +217,7 @@ DELETE /api/v1/basket/{username}
 
 **Response**: No content
 
-#### Checkout Basket
+#### Checkout Basket (updated checkout route alignment)
 
 ```
 POST /api/v1/basket/checkout

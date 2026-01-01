@@ -18,12 +18,13 @@ Our platform is composed of several microservices, each responsible for a specif
 - **Shared packages**: `@ecommerce-platform/auth-provider`, `@ecommerce-platform/app-injector`, `@ecommerce-platform/shared-layout`
 - **Routing**: TanStack Router across host/remotes
 
-## New/Updated Backend Capabilities
+## New/Updated Backend Capabilities (Last 3 Months)
 
-- **S3 image storage & LocalStack migration scripts** for product media
+- **S3 image storage** with LocalStack-first migration scripts for product media
 - **Service access portal** (`./access-services.sh`) with smarter namespace/service detection and updated ports
-- **Istio & HTTPS/OIDC enhancements** applied in deployment scripts
-- **k6 load testing** integrated with Prometheus + Grafana dashboards
+- **Istio & HTTPS/OIDC enhancements** baked into deployment scripts
+- **k6 load testing** integrated with Prometheus scrape config and Grafana dashboards
+- **Checkout/Basket**: Updated endpoints and username resolution logic; improved error handling/logging
 
 ## Catalog Service
 

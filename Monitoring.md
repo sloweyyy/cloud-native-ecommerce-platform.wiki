@@ -8,8 +8,8 @@ Our platform uses a comprehensive monitoring stack to ensure visibility into sys
 
 - **Elasticsearch**: Log storage and indexing
 - **Kibana**: Log visualization and analysis
-- **Prometheus**: Metrics collection
-- **Grafana**: Metrics visualization and dashboards
+- **Prometheus**: Metrics collection (k6 scrape enabled)
+- **Grafana**: Metrics visualization and dashboards (includes k6 dashboard JSON)
 - **Jaeger**: Distributed tracing
 - **Kiali**: Service mesh visualization (when using Istio)
 
@@ -17,13 +17,13 @@ Our platform uses a comprehensive monitoring stack to ensure visibility into sys
 
 After deployment, you can access the monitoring tools at:
 
-| Tool | URL | Credentials |
-|------|-----|-------------|
-| **Prometheus** | <http://localhost:9090> | - |
-| **Grafana** | <http://localhost:3000> | admin/prom-operator |
-| **Kibana** | <http://localhost:5601> | - |
-| **Jaeger** | <http://localhost:16686> | - |
-| **Kiali** | <http://localhost:20001> | - |
+| Tool | URL | Credentials | Port Forward Command |
+|------|-----|-------------|---------------------|
+| **Prometheus** | <http://localhost:9090> | - | `kubectl port-forward svc/prometheus-server 9090:80 -n monitoring` |
+| **Grafana** | <http://localhost:3000> | admin/prom-operator | `kubectl port-forward svc/grafana 3000:3000 -n istio-system` |
+| **Kibana** | <http://localhost:5601> | - | `kubectl port-forward svc/kibana 5601:5601 -n default` |
+| **Jaeger** | <http://localhost:16686> | - | `kubectl port-forward svc/tracing 16686:80 -n istio-system` |
+| **Kiali** | <http://localhost:20001> | - | `kubectl port-forward svc/kiali 20001:20001 -n istio-system` |
 
 ## Logging
 
@@ -35,6 +35,8 @@ We use the Elastic Stack (ELK) for centralized logging:
 2. **Log shipping**: Logs are sent to Elasticsearch
 3. **Log storage**: Elasticsearch stores and indexes logs
 4. **Log visualization**: Kibana provides dashboards and search
+
+> Tip: Use `./access-services.sh` to start port-forwards and open Kibana/Grafana/Jaeger/Kiali quickly; it auto-detects namespaces and updated ports.
 
 ### Log Configuration
 
@@ -86,6 +88,7 @@ We use Prometheus for metrics collection:
 1. **Application metrics**: Exposed by services using Prometheus .NET Client
 2. **Infrastructure metrics**: Collected by Prometheus Node Exporter
 3. **Kubernetes metrics**: Collected by kube-state-metrics
+4. **Load tests**: k6 outputs scraped by Prometheus; Grafana dashboard at `Deployments/monitoring/grafana/grafana-dashboard-k6.json`.
 
 ### Key Metrics
 

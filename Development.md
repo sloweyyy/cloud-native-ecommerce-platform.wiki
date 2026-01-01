@@ -6,11 +6,11 @@ This page provides guidelines and information for developers working on the Clou
 
 ### Prerequisites
 
-- .NET Core SDK 8.0+
+- .NET 8 SDK
 - Docker Desktop
-- Node.js 18+ (for frontend)
+- Node.js 18+ (React microfrontends via Nx)
 - Git
-- IDE (Visual Studio 2022 or VS Code recommended)
+- IDE (VS Code or Visual Studio)
 
 ### Getting Started
 
@@ -59,33 +59,45 @@ This page provides guidelines and information for developers working on the Clou
    dotnet run
    ```
 
-5. **Run the frontend**
+5. **Run the frontend (legacy Angular)**
 
-   ```bash
-   cd client
-   npm install --legacy-peer-deps
-   npm start
-   ```
+```bash
+cd client
+npm install --legacy-peer-deps
+npm start
+```
+
+6. **Run the microfrontend workspace (React + Nx)**
+
+```bash
+cd ecommerce-micro-frontend
+npm install
+npm start  # starts host and remotes via Nx
+```
+
 
 ## Project Structure
 
-The project follows a clean architecture pattern with microservices:
+The project spans microservices, legacy Angular, and a React + Nx microfrontend workspace:
 
 ```
-├── src/
-│   ├── ApiGateways/                    # API gateway layer
-│   ├── Infrastructure/                 # Shared infrastructure components
-│   ├── Services/                       # Microservices implementations
-│   │   ├── Basket/                     # Shopping cart service
-│   │   ├── Catalog/                    # Product catalog service
-│   │   ├── Discount/                   # Discount management service
-│   │   └── Ordering/                   # Order processing service
-│   ├── client/                         # Angular frontend application
-│   └── images/                         # Documentation images
-├── docker-compose.yml                  # Docker Compose configuration
-├── Deployments/                        # Kubernetes and Helm deployment files
-└── PostmanCollection/                  # API testing collections
+├── ApiGateways/                 # API gateway layer (Ocelot)
+├── Infrastructure/              # Shared infrastructure components
+├── Services/                    # Microservices (Basket, Catalog, Discount, Ordering)
+├── client/                      # Legacy Angular SPA
+├── ecommerce-micro-frontend/    # React + Nx microfrontends (host + remotes)
+├── Deployments/                 # Kubernetes/Helm manifests, monitoring assets
+├── docker-compose.yml           # Local compose for APIs/dbs
+├── PostmanCollection/           # API testing collections
+└── images/                      # Documentation images
 ```
+
+Each microservice follows Clean Architecture with these layers:
+
+- **API Layer**: Controllers and external interfaces
+- **Application Layer**: Business workflows and application logic
+- **Core/Domain Layer**: Business entities and rules
+- **Infrastructure Layer**: Technical implementations and external concerns
 
 Each microservice follows Clean Architecture with these layers:
 
@@ -104,12 +116,21 @@ Each microservice follows Clean Architecture with these layers:
 - Follow SOLID principles
 - Use dependency injection appropriately
 
-### Angular Guidelines
+### Angular Guidelines (Legacy Client)
 
 - Follow [Angular Style Guide](https://angular.io/guide/styleguide)
 - Use TypeScript strictly
 - Write unit tests for components and services
 - Follow reactive patterns with RxJS
+
+### React + Nx Guidelines (Microfrontends)
+
+- Use TypeScript and Nx project conventions
+- Shared packages: `@ecommerce-platform/auth-provider`, `@ecommerce-platform/app-injector`, `@ecommerce-platform/shared-layout`
+- Routing via TanStack Router; keep route definitions in host/remotes aligned
+- Ensure remotes expose correct module federation entries and versions
+- Prefer React Query for data fetching; maintain cache keys per domain
+- Keep env injection/build steps consistent with workspace scripts
 
 ### General Principles
 
@@ -196,6 +217,30 @@ docker-compose up -d catalog.api
 # View logs
 docker-compose logs -f
 ```
+
+## Working with Kubernetes/Helm
+
+- One-command local deploy: `./deploy.sh`
+- Start existing deployment (ports + frontend): `./start.sh`
+- Cleanup: `./cleanup.sh`
+- Helm charts: `Deployments/helm/`
+- Raw manifests: `Deployments/k8s/`
+- Service access helper: `./access-services.sh` (auto-detects namespaces/services; updated port mappings for Grafana/Jaeger/Kiali)
+- Grafana/Prometheus fixes and validators: `Deployments/monitoring/grafana/*`, `./validate-grafana-fix.sh`, `./monitor-grafana-health.sh`
+
+## Microfrontends (React + Nx)
+
+- Workspace: `ecommerce-micro-frontend/`
+- Ports: host (4200), store (4201), checkout (4202), account (4203), admin (4204)
+- Shared packages: `@ecommerce-platform/auth-provider`, `@ecommerce-platform/app-injector`, `@ecommerce-platform/shared-layout`
+- Routing: TanStack Router across host/remotes
+- Build/test: `npm run build`, `npm test`
+
+## Load Testing
+
+- k6 suite: `tests/k6`
+- Grafana dashboard JSON: `Deployments/monitoring/grafana/grafana-dashboard-k6.json`
+- Prometheus scrape config aligned for k6 outputs
 
 ## Common Development Tasks
 

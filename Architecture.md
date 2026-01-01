@@ -8,12 +8,77 @@ The platform follows a microservices architecture with clean separation of conce
 
 ![System Architecture](../images/system-architecture.png)
 
+```mermaid
+graph TB
+    subgraph "Microfrontend Shell"
+        Host["Host Shell (4200)\nRuntime federation + Auth"]
+        Store["Store MFE (4201)\nProduct browse"]
+        Checkout["Checkout MFE (4202)\nCart + checkout"]
+        Account["Account MFE (4203)\nProfile"]
+        Admin["Admin MFE (4204)\nMgmt + activity + S3 upload"]
+        Shared["Shared Packages\n@.../auth-provider, app-injector, shared-layout"]
+    end
+
+    subgraph "Gateway & Services"
+        Ocelot["API Gateway (8010)\nOcelot"]
+        Catalog["Catalog API\nMongoDB"]
+        Basket["Basket API\nRedis"]
+        Discount["Discount API\nPostgreSQL\n+ gRPC"]
+        Ordering["Ordering API\nSQL Server"]
+        S3[("AWS S3 / LocalStack\nProduct Images")]
+    end
+
+    subgraph "Messaging"
+        RabbitMQ[("RabbitMQ\nEvent Bus")]
+    end
+
+    subgraph "Service Mesh & Observability"
+        Istio["Istio mTLS/Ingress"]
+        Prom["Prometheus\n(+ k6 scrape)"]
+        Grafana["Grafana\nk6 dashboard"]
+        Jaeger["Jaeger\nTracing"]
+        Kiali["Kiali\nMesh Viz"]
+    end
+
+    Host --> Ocelot
+    Store --> Ocelot
+    Checkout --> Ocelot
+    Account --> Ocelot
+    Admin --> Ocelot
+
+    Ocelot --> Catalog
+    Ocelot --> Basket
+    Ocelot --> Discount
+    Ocelot --> Ordering
+
+    Catalog --> S3
+
+    Basket --> RabbitMQ
+    Ordering --> RabbitMQ
+
+    Catalog --> Istio
+    Basket --> Istio
+    Discount --> Istio
+    Ordering --> Istio
+
+    Istio --> Prom
+    Istio --> Grafana
+    Istio --> Jaeger
+    Istio --> Kiali
+
+    Store --> Shared
+    Checkout --> Shared
+    Account --> Shared
+    Admin --> Shared
+```
+
 ## Key Components
 
 ### Client Layer
 
-- **Angular Frontend**: Modern responsive UI built with Angular
-- **Single Page Application**: Communicates with backend through API Gateway
+- **React Microfrontends (Nx)**: Host + remotes (store, checkout, account, admin) via runtime federation, shared auth/layout packages, TanStack Router
+- **Legacy Angular Frontend**: Existing SPA (still available in `client/`)
+- **Single Page Apps**: Communicate with backend through API Gateway
 
 ### API Gateway Layer
 
@@ -68,14 +133,16 @@ Each microservice follows Clean Architecture with these layers:
 - **Redis**: In-memory database for basket
 - **PostgreSQL**: Relational database for discounts
 - **SQL Server**: Relational database for orders
+- **AWS S3 / LocalStack**: Product image storage and migration workflows
 
 #### Monitoring & Logging
 
 - **Elasticsearch**: Log aggregation
 - **Kibana**: Log visualization
-- **Prometheus**: Metrics collection
-- **Grafana**: Metrics visualization
+- **Prometheus**: Metrics collection (includes k6 scrape)
+- **Grafana**: Metrics visualization (includes k6 dashboard JSON)
 - **Jaeger**: Distributed tracing
+- **Kiali**: Service mesh visualization
 
 ## Communication Patterns
 
@@ -100,7 +167,8 @@ Each microservice follows Clean Architecture with these layers:
 
 - **Kubernetes**: Container orchestration platform
 - **Helm Charts**: Package management for Kubernetes
-- **Istio**: Service mesh for advanced networking
+- **Istio**: Service mesh for advanced networking, mTLS, ingress, and traffic policies
+- **HTTPS/OIDC**: Hardened deployment scripts enabling secure ingress and identity
 
 ### CI/CD Pipeline
 
