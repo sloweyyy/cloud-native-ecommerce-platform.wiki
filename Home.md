@@ -36,12 +36,13 @@ New to the project? Start here:
 2. Follow the [Development](Development) guide to set up your local environment
 3. Check out the [Contributing](Contributing) guidelines before submitting changes
 
-## 📅 Release Timeline
+## 📅 Recent Updates (Last 3 Months)
 
-- **Infrastructure Foundation** (March 2025)
-- **Service Expansion** (April 2025)
-- **Monitoring and Resilience** (May 2025)
-- **Service Mesh and Frontend** (June 2025)
+- **Kubernetes & Istio**: Deployment scripts hardened for Istio, HTTPS, and OIDC; service access helpers now auto-detect namespaces and ports.
+- **AWS & S3**: Added LocalStack-first workflows and migration scripts for product images; AWS EKS access scripts refreshed with new port mappings.
+- **Frontend MFEs**: React 18 + Nx microfrontends (store, checkout, account, admin) consolidated with shared layout/auth packages and TanStack Router.
+- **Checkout & Cart**: Simplified product/checkout flows, updated APIs, and improved error handling and logging.
+- **Observability & Load**: Grafana/Prometheus connectivity fixes, new health scripts, and k6 load-testing suite with Prometheus + Grafana dashboards.
 
 ## 📊 Project Status
 

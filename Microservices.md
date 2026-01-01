@@ -8,6 +8,23 @@ Our platform is composed of several microservices, each responsible for a specif
 
 ![Dependencies Structure](../images/dependencies-structure.png)
 
+## Frontend Microfrontends (React + Nx)
+
+- **Host Shell (4200)**: Runtime composition and auth bootstrap
+- **Store (4201)**: Product browsing; uses updated product APIs and shared layout
+- **Checkout (4202)**: Cart/checkout flow; simplified product/checkout logic and API alignment
+- **Account (4203)**: User profile and auth-aware views
+- **Admin (4204)**: Product/admin management; includes activity tracking and S3 upload support
+- **Shared packages**: `@ecommerce-platform/auth-provider`, `@ecommerce-platform/app-injector`, `@ecommerce-platform/shared-layout`
+- **Routing**: TanStack Router across host/remotes
+
+## New/Updated Backend Capabilities
+
+- **S3 image storage & LocalStack migration scripts** for product media
+- **Service access portal** (`./access-services.sh`) with smarter namespace/service detection and updated ports
+- **Istio & HTTPS/OIDC enhancements** applied in deployment scripts
+- **k6 load testing** integrated with Prometheus + Grafana dashboards
+
 ## Catalog Service
 
 ### Purpose
