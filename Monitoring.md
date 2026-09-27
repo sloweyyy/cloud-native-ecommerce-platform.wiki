@@ -88,7 +88,7 @@ We use Prometheus for metrics collection:
 1. **Application metrics**: Exposed by services using Prometheus .NET Client
 2. **Infrastructure metrics**: Collected by Prometheus Node Exporter
 3. **Kubernetes metrics**: Collected by kube-state-metrics
-4. **Load tests**: k6 outputs scraped by Prometheus; Grafana dashboard at `Deployments/monitoring/grafana/grafana-dashboard-k6.json`.
+4. **Load tests**: k6 outputs scraped by Prometheus; Grafana dashboard at `deploy/monitoring/grafana/grafana-dashboard-k6.json`.
 
 ### Key Metrics
 

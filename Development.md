@@ -39,30 +39,30 @@ This page provides guidelines and information for developers working on the Clou
 
    ```bash
    # Catalog API
-   cd Services/Catalog/Catalog.API
+   cd src/Services/Catalog/Catalog.API
    dotnet run
 
    # Basket API
-   cd Services/Basket/Basket.API
+   cd src/Services/Basket/Basket.API
    dotnet run
 
    # Discount API
-   cd Services/Discount/Discount.API
+   cd src/Services/Discount/Discount.API
    dotnet run
 
    # Ordering API
-   cd Services/Ordering/Ordering.API
+   cd src/Services/Ordering/Ordering.API
    dotnet run
 
    # API Gateway
-   cd ApiGateways/Ocelot.ApiGateway
+   cd src/ApiGateways/Ocelot.ApiGateway
    dotnet run
    ```
 
 5. **Run the frontend (legacy Angular)**
 
 ```bash
-cd client
+cd frontend/legacy-angular
 npm install --legacy-peer-deps
 npm start
 ```
@@ -81,15 +81,23 @@ npm start  # starts host and remotes via Nx
 The project spans microservices, legacy Angular, and a React + Nx microfrontend workspace:
 
 ```
-├── ApiGateways/                 # API gateway layer (Ocelot)
-├── Infrastructure/              # Shared infrastructure components
-├── Services/                    # Microservices (Basket, Catalog, Discount, Ordering)
-├── client/                      # Legacy Angular SPA
-├── ecommerce-micro-frontend/    # React + Nx microfrontends (host + remotes)
-├── Deployments/                 # Kubernetes/Helm manifests, monitoring assets
-├── docker-compose.yml           # Local compose for APIs/dbs
-├── PostmanCollection/           # API testing collections
-└── images/                      # Documentation images
+├── src/
+│   ├── Services/                 # Microservices: Catalog, Basket, Discount, Ordering
+│   ├── ApiGateways/              # Ocelot API gateway
+│   └── BuildingBlocks/           # Common.Mediator, Common.Api, Common.Logging, EventBus.Messages
+├── frontend/
+│   ├── web/                      # Current app: React + Nx micro-frontends (host + remotes)
+│   └── legacy-angular/           # Deprecated Angular SPA
+├── deploy/                       # k8s (Kustomize), helm, istio, monitoring, terraform, aws
+├── tests/
+│   ├── unit/                     # xUnit + NSubstitute + Shouldly
+│   ├── integration/              # Testcontainers (SQL Server, PostgreSQL)
+│   └── load/k6/                  # k6 load tests
+├── scripts/                      # deploy, access, cleanup, smoke (e2e.sh)
+├── website/                      # Documentation site (Astro Starlight, on Vercel)
+├── docs/                         # Guides, diagrams, images
+├── tools/postman/                # API collections
+└── docker-compose*.yml           # Full local stack
 ```
 
 Each microservice follows Clean Architecture with these layers:
@@ -152,7 +160,7 @@ dotnet test
 dotnet test --collect:"XPlat Code Coverage"
 
 # Frontend tests
-cd client
+cd frontend/legacy-angular
 npm test
 ```
 
@@ -223,10 +231,10 @@ docker-compose logs -f
 - One-command local deploy: `./deploy.sh`
 - Start existing deployment (ports + frontend): `./start.sh`
 - Cleanup: `./cleanup.sh`
-- Helm charts: `Deployments/helm/`
-- Raw manifests: `Deployments/k8s/`
+- Helm charts: `deploy/helm/`
+- Raw manifests: `deploy/k8s/`
 - Service access helper: `./access-services.sh` (auto-detects namespaces/services; updated port mappings for Grafana/Jaeger/Kiali)
-- Grafana/Prometheus fixes and validators: `Deployments/monitoring/grafana/*`, `./validate-grafana-fix.sh`, `./monitor-grafana-health.sh`
+- Grafana/Prometheus fixes and validators: `deploy/monitoring/grafana/*`, `./validate-grafana-fix.sh`, `./monitor-grafana-health.sh`
 
 ## Microfrontends (React + Nx)
 
@@ -238,8 +246,8 @@ docker-compose logs -f
 
 ## Load Testing
 
-- k6 suite: `tests/k6`
-- Grafana dashboard JSON: `Deployments/monitoring/grafana/grafana-dashboard-k6.json`
+- k6 suite: `tests/load/k6`
+- Grafana dashboard JSON: `deploy/monitoring/grafana/grafana-dashboard-k6.json`
 - Prometheus scrape config aligned for k6 outputs
 
 ## Common Development Tasks

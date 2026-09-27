@@ -74,7 +74,7 @@ This script:
 ### Health & Access Helpers
 
 - Access portal & port-forwarding: `./access-services.sh` (auto-detects namespaces/services; updated Grafana/Jaeger/Kiali ports)
-- Grafana/Prometheus fixes: `Deployments/monitoring/grafana/` (configmap, alias svc, helm values)
+- Grafana/Prometheus fixes: `deploy/monitoring/grafana/` (configmap, alias svc, helm values)
 - Validation scripts: `./validate-grafana-fix.sh`, `./monitor-grafana-health.sh`
 
 ## Option 2: Helm-Based Deployment
@@ -89,7 +89,7 @@ minikube start --driver=docker --memory=7168 --cpus=4 --disk-size=50g
 eval $(minikube docker-env)
 
 # Deploy infrastructure services
-cd Deployments/helm
+cd deploy/helm
 helm install eshopping-basketdb ./basketdb --namespace default
 helm install eshopping-catalogdb ./catalogdb --namespace default
 helm install eshopping-discountdb ./discountdb --namespace default
@@ -182,7 +182,7 @@ Each microservice deployment includes:
 
 ### Helm Charts
 
-Each service has its own Helm chart in `Deployments/helm/`:
+Each service has its own Helm chart in `deploy/helm/`:
 
 - **basketdb**: Redis for basket service
 - **catalogdb**: MongoDB for catalog service
@@ -199,7 +199,7 @@ Each service has its own Helm chart in `Deployments/helm/`:
 
 ### Raw Kubernetes Manifests
 
-Raw Kubernetes manifests are available in `Deployments/k8s/`:
+Raw Kubernetes manifests are available in `deploy/k8s/`:
 
 - **basket/**: Basket service and database
 - **catalog/**: Catalog service and database

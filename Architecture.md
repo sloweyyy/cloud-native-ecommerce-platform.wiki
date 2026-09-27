@@ -77,7 +77,7 @@ graph TB
 ### Client Layer
 
 - **React Microfrontends (Nx)**: Host + remotes (store, checkout, account, admin) via runtime federation, shared auth/layout packages, TanStack Router
-- **Legacy Angular Frontend**: Existing SPA (still available in `client/`)
+- **Legacy Angular Frontend**: Existing SPA (still available in `frontend/legacy-angular/`)
 - **Single Page Apps**: Communicate with backend through API Gateway
 
 ### API Gateway Layer

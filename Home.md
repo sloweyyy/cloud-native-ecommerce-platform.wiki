@@ -1,49 +1,54 @@
 # Cloud-Native E-commerce Platform Wiki
 
-Welcome to the Cloud-Native E-commerce Platform Wiki! This wiki serves as the central knowledge base for developers, operators, and contributors working with our platform.
+A microservices e-commerce platform on .NET 10: Clean Architecture services, CQRS, gRPC and RabbitMQ, an Ocelot gateway, and a Kubernetes / Helm / Istio / Terraform delivery stack, plus React micro-frontends.
 
-## 🌟 Overview
+> 📖 **The full documentation site is at [cloud-native-ecommerce-docs.vercel.app](https://cloud-native-ecommerce-docs.vercel.app).** It covers the architecture, every service, request flows with sequence diagrams, infrastructure, CI/CD, known gaps and the roadmap, all grounded in the code. This wiki keeps the operational how-to pages.
 
-A comprehensive e-commerce solution built using microservices architecture with .NET Core. This project demonstrates enterprise-level application development using modern architecture patterns, containerization, and cloud-native practices.
+## 🧭 Repository layout
 
-### Vision
+| Folder | What's in it |
+|---|---|
+| `src/Services/` | Catalog (MongoDB + S3), Basket (Redis, gRPC client), Discount (gRPC, PostgreSQL), Ordering (SQL Server, RabbitMQ consumer) |
+| `src/ApiGateways/` | Ocelot API gateway (port 8010) |
+| `src/BuildingBlocks/` | `Common.Mediator` (CQRS), `Common.Api` (RFC 7807 errors), `Common.Logging`, `EventBus.Messages` |
+| `frontend/web/` | Current web app: React + Nx + Module Federation (host, store, checkout, account, admin) |
+| `frontend/legacy-angular/` | Deprecated Angular SPA, kept for reference |
+| `deploy/` | Kubernetes (Kustomize base, components, overlays), Helm, Istio, monitoring, Terraform, CloudFormation |
+| `tests/` | `unit/`, `integration/` (Testcontainers), `load/k6/` |
+| `scripts/` | Deploy, access, cleanup, debug, and the end-to-end smoke test (`scripts/smoke/e2e.sh`) |
+| `website/` | The documentation site (Astro Starlight, deployed on Vercel) |
 
-A cloud-native microservices e-commerce system leveraging Kubernetes for container orchestration, Helm for deployment automation, and Elastic Stack for comprehensive monitoring, providing a scalable, resilient and easily manageable platform.
+## 🚀 Quick start
 
-## 📚 Wiki Sections
+```bash
+cp .env.example .env
+docker compose up -d --build
+bash scripts/smoke/e2e.sh        # drives catalog → basket (gRPC discount) → checkout → RabbitMQ → Ordering
+dotnet test Ecommerce.sln        # unit + integration tests (integration tests need Docker)
+```
 
-- [Architecture](Architecture) - System architecture, design patterns, and component relationships
-- [Microservices](Microservices) - Details about each microservice and their responsibilities
-- [Deployment](Deployment) - Deployment guides and infrastructure setup
-- [Development](Development) - Development setup, coding standards, and workflows
-- [API Documentation](API-Documentation) - API endpoints, request/response formats
-- [Monitoring](Monitoring) - Observability, logging, and monitoring setup
-- [Contributing](Contributing) - How to contribute to the project
-- [Troubleshooting](Troubleshooting) - Common issues and their solutions
+## 📚 Wiki sections
 
-## 🔗 Quick Links
+- [Architecture](Architecture): system architecture, design patterns, component relationships
+- [Microservices](Microservices): each service and its responsibilities
+- [Deployment](Deployment): Compose, Kubernetes, Helm and AWS
+- [Development](Development): local setup, coding standards, workflows
+- [API Documentation](API-Documentation): endpoints, request and response formats
+- [Monitoring](Monitoring): logging, metrics and tracing
+- [Contributing](Contributing): how to contribute
+- [Troubleshooting](Troubleshooting): common issues and fixes
 
-- [GitHub Repository](https://github.com/sloweyyy/cloud-native-ecommerce-platform)
-- [Issue Tracker](https://github.com/sloweyyy/cloud-native-ecommerce-platform/issues)
-- [Pull Requests](https://github.com/sloweyyy/cloud-native-ecommerce-platform/pulls)
-- [Project Board](https://github.com/sloweyyy/cloud-native-ecommerce-platform/projects)
+## 📅 Recent updates
 
-## 🚀 Getting Started
+- **Repository layout standardized**: `src/`, `frontend/`, `deploy/`, `docs/` and `tests/`. The frontends are renamed to `frontend/web` (current) and `frontend/legacy-angular` (deprecated).
+- **Backend correctness**: the mediator resolves handlers per scope (every Development request used to return 500). Errors are consistent RFC 7807 problem details, missing products return 404, a new user's basket is empty, paging is clamped, and checkout is validated before publishing.
+- **Data integrity**: Ordering migrations are complete, and Ordering/Discount startup retries transient errors then fails fast. Discount no longer drops coupons on restart, Catalog seeds once, and checkout consumers are idempotent.
+- **Tests**: 86 unit tests and 11 Testcontainers integration tests, plus an end-to-end smoke test through the gateway.
+- **Kubernetes**: a single Kustomize tree in namespace `ecommerce`. CI validates it offline with kubeconform and Helm.
+- **Frontend security**: Nx 23 alignment, react-router v7, and patched SheetJS. `npm audit` reports 0 vulnerabilities.
 
-New to the project? Start here:
+## 🔗 Links
 
-1. Read the [Architecture](Architecture) page to understand the system
-2. Follow the [Development](Development) guide to set up your local environment
-3. Check out the [Contributing](Contributing) guidelines before submitting changes
-
-## 📅 Recent Updates (Last 3 Months)
-
-- **Kubernetes & Istio**: Deployment scripts hardened for Istio, HTTPS, and OIDC; service access helpers now auto-detect namespaces and ports.
-- **AWS & S3**: Added LocalStack-first workflows and migration scripts for product images; AWS EKS access scripts refreshed with new port mappings.
-- **Frontend MFEs**: React 18 + Nx microfrontends (store, checkout, account, admin) consolidated with shared layout/auth packages and TanStack Router.
-- **Checkout & Cart**: Simplified product/checkout flows, updated APIs, and improved error handling and logging.
-- **Observability & Load**: Grafana/Prometheus connectivity fixes, new health scripts, and k6 load-testing suite with Prometheus + Grafana dashboards.
-
-## 📊 Project Status
-
-Current project status, milestones, and roadmap can be found on our [Project Board](https://github.com/sloweyyy/cloud-native-ecommerce-platform/projects).
+- [Documentation site](https://cloud-native-ecommerce-docs.vercel.app)
+- [GitHub repository](https://github.com/sloweyyy/cloud-native-ecommerce-platform)
+- [Issues](https://github.com/sloweyyy/cloud-native-ecommerce-platform/issues) · [Pull requests](https://github.com/sloweyyy/cloud-native-ecommerce-platform/pulls)

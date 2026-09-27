@@ -42,7 +42,7 @@ kubectl describe pod <pod-name> -n default
 kubectl describe nodes
 
 # If resource issue, reduce resource requests in Helm values
-# Edit Deployments/helm/<service>/values.yaml
+# Edit deploy/helm/<service>/values.yaml
 
 # If PVC issue, check storage class
 kubectl get storageclasses
@@ -82,8 +82,8 @@ kubectl describe secret <secret-name> -n default
 
 ```bash
 # Apply fixed Grafana configmap / service alias
-kubectl apply -f Deployments/monitoring/grafana/grafana-configmap-fixed.yaml
-kubectl apply -f Deployments/monitoring/grafana/prometheus-service-alias.yaml
+kubectl apply -f deploy/monitoring/grafana/grafana-configmap-fixed.yaml
+kubectl apply -f deploy/monitoring/grafana/prometheus-service-alias.yaml
 
 # Restart Grafana
 gkubectl rollout restart deployment/grafana -n istio-system
@@ -281,10 +281,10 @@ curl http://localhost:8010/api/v1/catalog/products
 # Open browser developer tools (F12) and check Console tab
 
 # Verify environment configuration
-# Check client/src/environments/environment.ts
+# Check frontend/legacy-angular/src/environments/environment.ts
 
 # Restart Angular development server
-cd client
+cd frontend/legacy-angular
 npm start
 ```
 
